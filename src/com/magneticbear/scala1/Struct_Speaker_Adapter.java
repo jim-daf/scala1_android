@@ -207,7 +207,22 @@ public class Struct_Speaker_Adapter extends ArrayAdapter<Struct_Speaker>
 				});
 				
 				// Set user icon image, thank you smart loaders (: <3 ill buy you a beer
-				UrlImageViewHelper.setUrlDrawable(user_icon, "https://scala1.tindr.co/assets/img/profile/" + speaker.speakerid + ".jpg", R.drawable.speaker_default, null);
+				// Issue #7: when the remote profile picture is missing or fails to load
+				// the helper hands us back a null bitmap. Force the placeholder back so
+				// the avatar slot is never left blank.
+				final ImageView speaker_icon_ref = user_icon;
+				UrlImageViewHelper.setUrlDrawable(
+						user_icon,
+						"https://scala1.tindr.co/assets/img/profile/" + speaker.speakerid + ".jpg",
+						R.drawable.speaker_default,
+						new UrlImageViewCallback() {
+							@Override
+							public void onLoaded(ImageView imageView, android.graphics.Bitmap loadedBitmap, String url, boolean loadedFromCache) {
+								if (loadedBitmap == null) {
+									speaker_icon_ref.setImageResource(R.drawable.speaker_default);
+								}
+							}
+						});
 	        }
         }
         
